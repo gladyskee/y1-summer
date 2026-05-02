@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title><%= event.title %> - Details</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; background-color: #f4f7f6; }
+        .details-card { background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; margin-top: 0; }
+        .info-label { font-weight: bold; color: #3498db; }
+        .attendee-list { background: #f9f9f9; padding: 15px; border-radius: 5px; border-left: 4px solid #3498db; }
+        .back-btn { display: inline-block; margin-bottom: 20px; text-decoration: none; color: #7f8c8d; font-weight: bold; }
+        .back-btn:hover { color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <a href="/events" class="back-btn">← Back to Events</a>
+    <br>
+    <a href="/events/my-events" class="back-btn">← 📊 Back to Organizer Dashboard</a>
+
+    <div class="details-card">
+        <h1><%= event.title %></h1>
+        <p><span class="info-label">Description:</span> <%= event.description %></p>
+        <p><span class="info-label">Date:</span> <%= event.date ? new Date(event.date).toDateString() : 'TBA' %></p>
+        <% if (event.startTime) { %>
+            <p><span class="info-label">Time:</span> <%= event.startTime %> 
+            <%= event.endTime ? ' to ' + event.endTime : '' %></p>
+        <% } %>
+        <p><span class="info-label">Location:</span> <%= event.location %></p>
+        <p><span class="info-label">Capacity:</span> <%= event.attendees.length %> / <%= event.maxAttendees %></p>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <h3>Students Attending</h3>
+        <div class="attendee-list">
+            <% if (attendeeNames.length > 0) { %>
+                <p><%= attendeeNames.join(', ') %></p>
+            <% } else { %>
+                <p style="color: #888;">No RSVPs yet. Be the first to join!</p>
+            <% } %>
+        </div>
+
+        <% if (event.waitlist && event.waitlist.length > 0) { %>
+    <h4>Waitlist (<%= event.waitlist.length %>)</h4>
+
+    <% if (user === event.organizer.toString()) { %>
+        <div class="attendee-list">
+            <% if (waitlistNames && waitlistNames.length > 0) { %>
+                <ul>
+                    <% waitlistNames.forEach(name => { %>
+                        <li style="color: #e67e22;"><%= name %></li>
+                    <% }) %>
+                </ul>
+            <% } else { %>
+                <p style="color: #888;">Names loading...</p>
+            <% } %>
+        </div>
+    <% } else { %>
+        <p style="font-size: 0.9em; color: #e67e22;">
+            There are currently students waiting for a spot.
+        </p>
+    <% } %>
+<% } %>
+</body>
+</html>

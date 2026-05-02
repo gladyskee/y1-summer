@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Campus Events</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #f6f7fb;
+    color: #222;
+    }
+
+    nav {
+    background-color: #222;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    }
+
+    nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+    }
+
+    nav a:hover {
+    background-color: #333;
+    }
+
+    .nav-home {
+    background-color: #2563eb;
+    }
+
+    .nav-divider {
+    width: 1px;
+    height: 20px;
+    background-color: #555;
+    margin: 0 10px;
+    }
+
+    nav a {
+    font-size: 14px;
+    }
+
+    .nav-home {
+    font-weight: 600;
+    }
+
+    .nav-bookmarks,
+    .nav-waitlist,
+    .nav-dashboard {
+    opacity: 0.9;
+    }
+
+    .container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+    }
+
+    .event-actions {
+    margin-top: 15px;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+    }
+
+    .event-actions form {
+    margin: 0;
+    }
+
+    .event-actions .button-row {
+    margin-top: 10px;
+    }
+
+    .organizer-box {
+    border: 1px dashed #3498db;
+    padding: 15px;
+    border-radius: 8px;
+    background-color: #fcfdff;
+    margin-top: 10px;
+    }
+
+    .event-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    }
+
+    .event-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .event-card h3 {
+    margin-top: 0;
+    }
+
+    .event-meta {
+    color: #555;
+    margin: 8px 0;
+    }
+
+    .button-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    }
+
+    button,
+    .btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #2563eb;
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+    }
+
+    button:hover,
+    .btn:hover {
+    background-color: #1d4ed8;
+    }
+
+    .danger {
+    background-color: #dc2626;
+    }
+
+    .danger:hover {
+    background-color: #b91c1c;
+    }
+
+    .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+    }
+
+    .filter-grid form {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .filter-link {
+    margin-left: 10px;
+    color: #555;
+    text-decoration: none;
+    }
+
+    .filter-link:hover {
+    text-decoration: underline;
+    }
+
+    .toggle-link {
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    margin-right: 10px;
+    }
+
+    .btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    }
+
+    .btn-primary {
+    background-color: #3498db;
+    }
+
+    .btn-primary:hover {
+    background-color: #2980b9;
+    }
+
+    .btn-success {
+    background-color: #5cb85c;
+    }
+
+    .btn-warning {
+    background-color: #f39c12;
+    }
+
+    .btn-danger {
+    background-color: #e74c3c;
+    }
+
+    .btn-outline-danger {
+    background: white;
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+    }
+
+    .event-card p {
+    margin: 6px 0;
+    }
+
+    .event-highlight {
+    font-weight: bold;
+    color: #2563eb;
+    }
+
+    .event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+
+    .notification {
+    background: #fff8e1;
+    border-left: 5px solid #f39c12;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    }
+
+    html {
+    scroll-behavior: smooth;
+    }
+
+    #notifications {
+    scroll-margin-top: 90px;
+    }
+
+    .badge {
+    background-color: #e74c3c;
+    color: white;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 5px;
+    }
+
+    nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    }
+    </style>
+</head>
+<body>
+
+    <nav class="nav-bar">
+        <a href="/events" class="nav-link nav-home">🏠 Home</a>
+        <a href="/events/create" class="nav-link nav-create">➕ Post New Event</a>
+        <a href="/events/bookmarks" class="nav-link nav-bookmarks">⭐ My Interests (<%= userBookmarks ? userBookmarks.length : 0 %>)</a>
+        <a href="/waitlist" class="nav-link nav-waitlist">⏳ My Waitlisted Events (<%= typeof waitlistedCount !== 'undefined' ? waitlistedCount : 0 %>)</a>
+
+        <div class="nav-divider"></div>
+
+        <a href="#notifications" class="nav-link">
+        🔔 Notifications <span class="badge"><%= notificationCount %></span>
+        </a>
+        <a href="/account" class="nav-link">My Account</a>
+        <a href="/events/my-events" class="nav-link">📊 Organiser Dashboard</a>
+        <a href="/logout" class="nav-link nav-logout">Logout</a>
+    </nav>
+
+
+    <div class="container">
+        <h1>Welcome, <%= username %></h1>
+
+    <div class="filter-grid">
+        <form action="/events" method="GET">
+            <label><strong>Search By Title:</strong></label><br>
+            <input type="text" name="searchTitle" placeholder="e.g. Workshop" style="margin: 10px 0;"><br>
+            <button type="submit">Search Name</button>
+            <a href="/events" class="filter-link">Clear</a>
+        </form>
+
+        <form action="/events" method="GET">
+            <label><strong>Search By Date:</strong></label><br>
+            <input type="date" name="searchDate" style="margin: 10px 0;"><br>
+            <button type="submit">Filter Date</button>
+            <a href="/events" class="filter-link">Clear</a>
+        </form>
+    </div>
+
+    <% if (typeof successMessage !== 'undefined' && successMessage) { %>
+        <div class="alert-container">
+            <input type="checkbox" id="close-logic">
+            <div class="alert-content">
+                <span><strong>Success!</strong> <%= successMessage %></span>
+                <label for="close-logic" class="close-label">&times;</label>
+            </div>
+        </div>
+    <% } %>
+
+    <div id="notifications" style="margin: 20px 0;">
+        <h3 style="color: #2c3e50;">Notifications</h3>
+
+    <% if (notifications && notifications.length > 0) { %>
+        
+        <form action="/notifications/clear" method="POST" style="margin-top: 10px;">
+            <button class="btn btn-outline-danger">Clear Notifications</button>
+        </form>
+
+        <% notifications.forEach(notification => { %>
+            <div class="notification">
+                <p style="margin: 0; font-weight: bold;">🔔 <%= notification.message %></p>
+                <p style="margin: 5px 0 0 0; font-size: 0.85em; color: #666;">
+                    <%= new Date(notification.createdAt).toLocaleString() %>
+                </p>
+            </div>
+        <% }) %>
+         <% } else { %>
+        <p style="color: #777;">No notifications yet.</p>
+    <% } %>
+    </div>
+
+    <div style="margin: 20px 0;">
+        <a href="/events"
+           class="toggle-link"
+           style="background-color: <%= typeof currentFilter === 'undefined' || !currentFilter ? '#3498db' : '#ccc' %>;">
+            All Upcoming Events
+        </a>
+
+        <a href="/events?filter=mine"
+           class="toggle-link"
+           style="background-color: <%= typeof currentFilter !== 'undefined' && currentFilter === 'mine' ? '#3498db' : '#ccc' %>;">
+            My Registered Events
+        </a>
+    </div>
+
+    <hr>
+
+    <h2><%= typeof currentFilter !== 'undefined' && currentFilter === 'mine' ? 'My Registered Events' : 'Upcoming Events' %></h2>
+
+    <% if (events.length > 0) { %>
+        <div class="event-grid">
+            <% events.forEach(event => { %>
+                <div class="event-card">
+                <h3><%= event.title %></h3>
+                <p><strong>Description:</strong> <br> <%= event.description %></p>
+                <p>
+                <br>    
+                    <strong>Date & Time:</strong>
+                    <br>
+                    <%= event.date ? new Date(event.date).toDateString() : 'TBA' %>
+                    <%= event.startTime ? 'from ' + event.startTime : '' %>
+                    <%= event.endTime ? 'to ' + event.endTime : '' %>
+                </p>
+                <p><strong>Location:</strong> <br> <%= event.location %></p>
+                <p><strong>Organized by:</strong> <br> <%= event.organizerName %></p>
+
+                <p>
+                    <strong>Capacity:</strong>
+                    <br>
+                    <span class="event-highlight">
+                        <%= event.attendees.length %> / <%= event.maxAttendees %>
+                    </span>
+                    <% if (event.attendees.length >= event.maxAttendees) { %>
+                        <span style="color: #e74c3c; font-weight: bold;">(Full)</span>
+                    <% } %>
+                </p>
+
+                <br>
+
+                <p><strong>Students Attending:</strong></p>
+
+                <% if (event.attendeeNames && event.attendeeNames.length > 0) { %>
+                    <ul class="attendee-list">
+                        <% event.attendeeNames.forEach(name => { %>
+                            <li class="attendee-name"><%= name %></li>
+                        <% }) %>
+                    </ul>
+                <% } else if (event.attendees && event.attendees.length > 0) { %>
+                    <p style="color: #666; font-style: italic; margin-left: 10px;">
+                        <%= event.attendees.length %> student(s) registered (Names loading...)
+                    </p>
+                <% } else { %>
+                    <p style="color: #888; font-style: italic; margin-left: 10px;">No RSVPs yet.</p>
+                <% } %>
+
+                <% if (user === event.organizer.toString() && event.waitlistNames && event.waitlistNames.length > 0) { %>
+                    <p><strong>Students on Waitlist:</strong></p>
+                    <ul class="attendee-list">
+                        <% event.waitlistNames.forEach(name => { %>        <%# if user is the organiser then he can see the actual names of the waitlisted students. regular users can only see the number of waitlisted people %>
+                            <li class="attendee-name" style="color: #e67e22;"><%= name %></li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+
+    <div class="event-actions">
+    <% if (user === event.organizer.toString()) { %>
+
+        <form action="/events/delete" method="POST" onsubmit="return confirm('Delete this event?');">
+        <input type="hidden" name="eventId" value="<%= event._id %>">
+        <button class="btn btn-outline-danger" type="submit">Delete Event</button>
+        </form>
+
+        <div class="organizer-box">
+        <h4>✎ Update Event</h4>
+
+        <form action="/events/edit" method="POST">
+            <input type="hidden" name="eventId" value="<%= event._id %>">
+
+            <label>New Title:</label>
+            <br>
+            <input type="text" name="title" value="<%= event.title %>"><br>
+            <br>
+
+            <label>New Description:</label>
+            <br>
+            <textarea name="description"><%= event.description %></textarea><br>
+            <br>
+
+            <label>New Date:</label>
+            <br>
+            <input type="date" name="date"
+            value="<%= event.date ? new Date(event.date).toLocaleDateString('sv-SE') : '' %>"><br>
+            <br>
+
+            <label>New Location:</label>
+            <br>
+            <input type="text" name="location" value="<%= event.location %>"><br>
+            <br>
+
+            <label>Start Time:</label>
+            <br>
+            <input type="time" name="startTime" value="<%= event.startTime %>">
+            <br>
+            <br>
+
+            <label>End Time:</label>
+            <br>
+            <input type="time" name="endTime" value="<%= event.endTime %>"><br>
+            <br>
+
+            <label>Max Capacity:</label>
+            <br>
+            <input type="number" name="maxAttendees" value="<%= event.maxAttendees %>"><br>
+            <br>
+
+            <button class="btn btn-success" type="submit">Save Changes</button>
+        </form>
+        </div>
+
+                <p style="font-size: 0.8em; color: #888; margin-top: 10px;">🛡️ You are the organizer</p>
+  <% } else { %>
+
+    <div class="button-row">
+
+      <% if (event.isUserAttending) { %>
+        <button class="btn btn-success" disabled>Registered ✓</button>
+
+        <form action="/events/cancel-rsvp" method="POST">
+          <input type="hidden" name="eventId" value="<%= event._id %>">
+          <button class="btn btn-danger" type="submit">Cancel RSVP</button>
+        </form>
+
+        <% } else if (event.isUserWaitlisted) { %>
+            <button class="btn btn-warning" disabled>Waitlisted ⏳</button>
+
+            <form action="/waitlist/leave" method="POST">
+            <input type="hidden" name="eventId" value="<%= event._id %>">
+            <button class="btn btn-danger" type="submit">Leave Waitlist</button>
+            </form>
+
+        <% } else { %>
+
+            <% if (event.attendees.length < event.maxAttendees) { %>
+            <form action="/events/rsvp" method="POST">
+                <input type="hidden" name="eventId" value="<%= event._id %>">
+                <button class="btn btn-primary" type="submit">RSVP Now</button>
+            </form>
+            <% } else { %>
+            <form action="/waitlist/join" method="POST">
+                <input type="hidden" name="eventId" value="<%= event._id %>">
+                <button class="btn btn-warning" type="submit">Join Waitlist</button>
+            </form>
+            <% } %>
+
+        <% } %>
+
+        <form action="/events/bookmarks/toggle" method="POST">
+            <input type="hidden" name="eventId" value="<%= event._id %>">
+
+            <% let isSaved = userBookmarks && userBookmarks.map(id => id.toString()).includes(event._id.toString()); %>
+
+            <button class="btn <%= isSaved ? 'btn-warning' : 'btn-primary' %>" type="submit">
+            <%= isSaved ? '★ Saved' : '☆ Save Interest' %>
+            </button>
+        </form>
+
+        </div>
+
+    <% } %>
+    </div>
+            </div>
+        <% }) %>
+        </div>
+    <% } else { %>
+        <div style="text-align: center; margin-top: 40px; color: #777;">
+            <h3>No events found</h3>
+            <p>Try adjusting your filters or create a new event.</p>
+        </div>
+    <% } %>
+
+</div>
+</body>
+</html>

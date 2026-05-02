@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Waitlisted Events</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .waitlist-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .event-title {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-details {
+            background: #3498db;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+
+        .btn-leave {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #555;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>My Waitlisted Events</h2>
+
+    <a href="/events" class="back-link">← Back to Dashboard</a>
+
+    <% if (events.length === 0) { %>
+        <p style="color: #888;">You are not waitlisted for any upcoming events.</p>
+    <% } else { %>
+        <div class="waitlist-container">
+            <% events.forEach(event => { %>
+                <div class="event-card">
+                    <div>
+                        <h3 class="event-title"><%= event.title %></h3>
+                        <p>📅 <%= event.date ? new Date(event.date).toDateString() : 'TBA' %></p>
+                        <p>📍 <%= event.location %></p>
+                        <% if (event.startTime) { %>
+                            <p>⏰ <%= event.startTime %> <%= event.endTime ? ' - ' + event.endTime : '' %></p>
+                        <% } %>
+                        <p style="color: #f39c12; font-weight: bold;">Status: Waitlisted</p>
+                    </div>
+
+                    <div class="btn-group">
+                        <a href="/events/details?eventId=<%= event._id %>" class="btn-details">View Details</a>
+
+                        <form action="/waitlist/leave" method="POST">
+                            <input type="hidden" name="eventId" value="<%= event._id %>">
+                            <button type="submit" class="btn-leave">Leave Waitlist</button>
+                        </form>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</body>
+</html>

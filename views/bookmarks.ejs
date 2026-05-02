@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Bookmarks</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 20px 10px 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .title {
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .clear-all-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .clear-all-btn:hover {
+            background: #5a6268;
+        }
+
+        .search-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 0 20px 20px 20px;
+        }
+
+        .search-form {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .search-form button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .search-form a {
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .search-form input {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        .bookmarks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+
+        .event-card p {
+            margin: 6px 0;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .event-title {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-details {
+            background: #3498db;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .btn-remove {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-details:hover {
+            background: #2980b9;
+        }
+
+        .btn-remove:hover {
+            background: #c0392b;
+        }
+
+        .bookmark-info {
+            margin-top: 12px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .bookmark-note {
+            margin-top: 8px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .reminder-due {
+            border: 2px solid #e74c3c;
+            background-color: #fff5f5;
+        }
+
+        .reminder-soon {
+            border: 2px solid #f39c12;
+            background-color: #fffaf0;
+        }
+
+        .no-reminder {
+            color: #888;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            margin-top: 50px;
+            color: #888;
+        }
+
+        .footer {
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 10px;
+            padding: 8px;
+        }
+
+        input[type="datetime-local"] {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 10px;
+            padding: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 class="title">My Interested Events</h2>
+
+        <% if (bookmarks.length > 0) { %>
+            <form action="/events/bookmarks/clear" method="POST" onsubmit="return confirmClear()">
+            <button type="submit" class="clear-all-btn">Clear All</button>
+            </form>
+        <% } %>
+    </div>
+
+        <% if (typeof errorMsg !== 'undefined' && errorMsg) { %>
+            <div style="
+                background-color: #ffe6e6;
+                color: #c0392b;
+                padding: 10px;
+                margin: 15px 20px;
+                border-radius: 6px;
+                font-weight: bold;
+            ">
+                ⚠️ <%= errorMsg %>
+            </div>
+        <% } %>
+    
+    <div class="footer">
+        <a href="/events">← Back to Dashboard</a>
+    </div>
+
+    <div class="search-container">
+        <form action="/events/bookmarks" method="GET" class="search-form">
+            <label><strong>Search by Title:</strong></label>
+            <input type="text" name="searchTitle" value="<%= searchTitle %>" placeholder="e.g. Workshop">
+            <button type="submit">Search</button>
+            <a href="/events/bookmarks">Clear</a>
+        </form>
+
+        <form action="/events/bookmarks" method="GET" class="search-form">
+            <label><strong>Search by Date:</strong></label>
+            <input type="date" name="searchDate" value="<%= searchDate %>">
+            <button type="submit">Filter</button>
+            <a href="/events/bookmarks">Clear</a>
+        </form>
+    </div>
+
+    <% if (bookmarks.length === 0) { %>
+        <div class="empty-state">
+            <p>No events saved yet.</p>
+            <a href="/events">Browse Events</a>
+        </div>
+    <% } else { %>
+
+        <div class="bookmarks-container">
+            <% bookmarks.forEach(bookmark => { %>
+                <div class="event-card
+                    <% if (bookmark.reminderLevel === 'due') { %> reminder-due <% } %>
+                    <% if (bookmark.reminderLevel === 'soon') { %> reminder-soon <% } %>
+                ">
+
+                    <div>
+                        <h3 class="event-title"><%= bookmark.eventId.title %></h3>
+
+                        <p>
+                            📅 <%= String(bookmark.eventId.date).substring(0, 15) %>
+                        </p>
+
+                        <% if (bookmark.eventId.startTime) { %>
+                            <p>
+                                ⏰ <%= bookmark.eventId.startTime %>
+                                <%= bookmark.eventId.endTime ? ' - ' + bookmark.eventId.endTime : '' %>
+                            </p>
+                        <% } %>
+
+                        <% if (bookmark.eventId.location) { %>
+                            <p>📍 <%= bookmark.eventId.location %></p>
+                        <% } %>
+
+                        <div class="bookmark-info">
+                            <% if (bookmark.note && bookmark.note.trim() !== '') { %>
+                                <div class="bookmark-note">
+                                    <strong>Note:</strong> <%= bookmark.note %>
+                                </div>
+                            <% } %>
+
+                            <% if (bookmark.reminderDate) { %>
+                                <% if (bookmark.reminderLevel === 'due') { %>
+                                    <p style="color: red; font-weight: bold;">
+                                        🔔 Reminder due now!
+                                    </p>
+                                <% } else if (bookmark.reminderLevel === 'soon') { %>
+                                    <p style="color: #e67e22; font-weight: bold;">
+                                        ⏳ Reminder due within 24 hours
+                                    </p>
+                                <% } else { %>
+                                    <p style="color: gray;">
+                                        ⏳ Reminder set for <%= new Date(bookmark.reminderDate).toLocaleString() %>
+                                    </p>
+                                <% } %>
+                            <% } else { %>
+                                <p class="no-reminder">No reminder set</p>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <a href="/events/details?eventId=<%= bookmark.eventId._id %>" class="btn-details">View Details</a>
+
+                        <form action="/events/bookmarks/toggle" method="POST">
+                            <input type="hidden" name="eventId" value="<%= bookmark.eventId._id %>">
+                            <button type="submit" class="btn-remove">Remove</button>
+                        </form>
+                    </div>
+
+                    <form action="/events/bookmarks/update" method="POST" style="margin-top: 10px;">
+                        <input type="hidden" name="eventId" value="<%= bookmark.eventId._id %>">
+
+                        <textarea name="note" placeholder="Add a note..."></textarea>
+
+                        <input
+                            type="datetime-local"
+                            name="reminderDate"
+                        >
+                        <button type="submit" style="margin-top: 10px;">Save</button>
+                    </form>
+
+                    <form action="/events/bookmarks/update" method="POST" style="margin-top: 8px;">
+                        <input type="hidden" name="eventId" value="<%= bookmark.eventId._id %>">
+                        <input type="hidden" name="note" value="">
+                        <input type="hidden" name="reminderDate" value="">
+                        <button type="submit" style="background: #6c757d; color: white;">Clear Note & Reminder</button>
+                    </form>
+
+                </div>
+            <% }) %>
+        </div>
+
+    <% } %>
+
+<script>
+function confirmClear() {
+    return confirm("Are you sure you want to clear all bookmarked events?");
+}
+</script>
+</body>
+</html>
